@@ -458,9 +458,9 @@ bool Install() {
     const bool knownBuild=IsReadable(nt,sizeof(*nt)) && nt->Signature==IMAGE_NT_SIGNATURE &&
         nt->FileHeader.Machine==IMAGE_FILE_MACHINE_AMD64 &&
         nt->FileHeader.TimeDateStamp==off::kImageTimestamp && nt->OptionalHeader.SizeOfImage==off::kImageSize &&
-        IsReadable(version,8) && std::memcmp(version,"beta21f",8)==0;
+        IsReadable(version,8) && std::memcmp(version,"beta21g",8)==0;
     if (!knownBuild) {
-        Logf("unsupported game build: beta21f layout required; no hooks installed");
+        Logf("unsupported game build: beta21g layout required; no hooks installed");
         return false;
     }
 
