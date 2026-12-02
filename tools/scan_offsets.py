@@ -83,7 +83,7 @@ def main():
         hits = scan(code, entry['pattern'])
         if len(hits) == 1:
             rva = base_rva + hits[0]
-            print(f'{name}: 0x{rva:X} (beta21f {entry["beta21f_rva"]})')
+            print(f'{name}: 0x{rva:X} (beta21g {entry["beta21g_rva"]})')
         else:
             failures += 1
             print(f'{name}: {len(hits)} matches (unresolved)')

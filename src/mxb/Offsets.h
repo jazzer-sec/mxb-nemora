@@ -1,30 +1,30 @@
 #pragma once
 #include <cstdint>
 
-// Offsets for MX Bikes beta21f (mxbikes.exe, x64, preferred base 0x140000000).
-// Numeric constants below reflect beta21f; older addresses in explanatory
-// comments are historical beta21e analysis. See NOTES.md for verification.
+// Offsets for MX Bikes beta21g (mxbikes.exe, x64, preferred base 0x140000000).
+// Numeric constants below reflect beta21g; older addresses in explanatory
+// comments are historical beta21e/f analysis. See NOTES.md for verification.
 // Bump kBuildTag and re-derive if the exe changes.
 
 namespace mxb {
 namespace off {
 
-inline constexpr const char* kBuildTag = "beta21f";
-inline constexpr uint32_t kImageTimestamp = 0x6B032CE7;
+inline constexpr const char* kBuildTag = "beta21g";
+inline constexpr uint32_t kImageTimestamp = 0x6B09C7BA;
 inline constexpr uint32_t kImageSize = 0x10FD000;
 inline constexpr uintptr_t kVersionString = 0x3361C8;
 inline constexpr uintptr_t kSerializeState = 0x15A30;
 inline constexpr uintptr_t kSerializeCall = 0x719E2;
 inline constexpr uintptr_t kClientSummary = 0x6C640;
-inline constexpr uintptr_t kBikeChecksum = 0x1B5B30;
-inline constexpr uintptr_t kPlayerConnect = 0x2A23E0;
-inline constexpr uintptr_t kSetPlayerInfo = 0x2A49E0;
-inline constexpr uintptr_t kSendPlayerInfo = 0x2A4880;
-inline constexpr uintptr_t kCrashLeanJump = 0x1A8834;
+inline constexpr uintptr_t kBikeChecksum = 0x1B5B70;
+inline constexpr uintptr_t kPlayerConnect = 0x2A2420;
+inline constexpr uintptr_t kSetPlayerInfo = 0x2A4A20;
+inline constexpr uintptr_t kSendPlayerInfo = 0x2A48C0;
+inline constexpr uintptr_t kCrashLeanJump = 0x1A8874;
 inline constexpr uintptr_t   kPreferredBase = 0x140000000ull;
 
 // ---- RVAs (add to the real module base) ---------------------------------
-// Per-world entity collections. Physics_StepWorld (0x1401BE3A0) indexes this as
+// Per-world entity collections. Physics_StepWorld (0x1401BE3E0) indexes this as
 //   world = kWorldArray + kWorldStride * (worldId - 1),  worldId in 1..3
 // and each world holds six collection pointers; the one at +40 is the bikes,
 // because its elements are passed straight into Rider_Update. This is where the
@@ -48,14 +48,14 @@ inline constexpr uintptr_t kNetConnectionState = 0x3D7900;
 // also makes a throwaway window while probing pixel formats).
 inline constexpr uintptr_t kWindowHandle = 0xE4B238;
 
-// The main-camera render function (0x14024EF80). Its glFrustum call at
-// 0x14024F17A returns to 0x14024F180, so a glFrustum hook can tell the player
+// The main-camera render function (0x14024F200). Its glFrustum call at
+// 0x14024F1BA returns to 0x14024F1C0, so a glFrustum hook can tell the player
 // view apart from the shadow and reflection passes by checking whether the
 // return address lands inside this range.
-inline constexpr uintptr_t kMainViewRenderBegin = 0x24F1C0;
-inline constexpr uintptr_t kMainViewRenderEnd   = 0x24F976;
+inline constexpr uintptr_t kMainViewRenderBegin = 0x24F200;
+inline constexpr uintptr_t kMainViewRenderEnd   = 0x24F9B6;
 
-// Camera sets, loaded by Camera_LoadCfg (0x14011AD40) from a bike's cameras.cfg.
+// Camera sets, loaded by Camera_LoadCfg (0x14011ACC0) from a bike's cameras.cfg.
 // One 1396-byte entry per loaded vehicle, array runs to 0x561308 (50 entries).
 //   +0               int   in-use flag
 //   +240             int   number of onboard cameras
@@ -77,23 +77,23 @@ inline constexpr size_t    kCamExternalStride = 52;
 inline constexpr int       kCamMaxPerSet     = 10;
 
 // Rider_Reset(bike) -- the game's own rider reset, extracted from the full bike
-// placement routine at 0x140197060, which calls it with nothing but the bike
+// placement routine at 0x1401970B0, which calls it with nothing but the bike
 // pointer. Clears the crashed flag and rider state and re-seats the rider
 // transform from the bike, leaving the bike itself where it is. That is exactly
 // what recovering from a crash needs.
-inline constexpr uintptr_t kRiderReset = 0x195830;
+inline constexpr uintptr_t kRiderReset = 0x195870;
 
 // The game's UI input collectors. App_WndProc calls both for every message,
 // before it falls through to DefWindowProcA. No-oping them is how we take input
 // away from the game without touching the message pump.
-inline constexpr uintptr_t kInputCollectKeyboard = 0x28E210;
-inline constexpr uintptr_t kInputCollectMouse    = 0x28E430;
+inline constexpr uintptr_t kInputCollectKeyboard = 0x28E250;
+inline constexpr uintptr_t kInputCollectMouse    = 0x28E470;
 
 // Crash-tolerance sites inside Rider_Update.
 inline constexpr uintptr_t kCrashLatConst    = 0x329450;  // double 4000.0,  exclusive -> patch in place
 inline constexpr uintptr_t kCrashSustConst   = 0x32944C;  // float -2000.0,  exclusive -> patch in place
-inline constexpr uintptr_t kCrashVertInsn    = 0x1A9D52;  // movsd xmm15, [rip+d32] -> 10000.0, SHARED const
-inline constexpr uintptr_t kCrashLongInsn    = 0x1AA00D;  // comiss xmm0, [rip+d32] -> 15000.0, SHARED const
+inline constexpr uintptr_t kCrashVertInsn    = 0x1A9D92;  // movsd xmm15, [rip+d32] -> 10000.0, SHARED const
+inline constexpr uintptr_t kCrashLongInsn    = 0x1AA04D;  // comiss xmm0, [rip+d32] -> 15000.0, SHARED const
 
 // Displacement field position and instruction length for the two shared-constant sites.
 inline constexpr uint32_t kCrashVertDispAt = 5, kCrashVertInsnLen = 9;
@@ -117,20 +117,20 @@ inline constexpr uint32_t kCrashLongDispAt = 3, kCrashLongInsnLen = 7;
 //   view+192 == 2   explicit bounds at view+56..+68
 //   view+196 != 0   ortho
 //   view+188 == 1 && view+400 == 1   Render_CubeProbe's 6 faces (camera+4 = 90)
-inline constexpr uintptr_t kViewBuildFrustum = 0x249750;
+inline constexpr uintptr_t kViewBuildFrustum = 0x249790;
 
 // Render_VisorEffects(view): draws two 728-byte effect slots, dirt then rain.
 // View_Init (0xB120) loads effects/visor/dirt.cfg into slot 0 and rain.cfg into
 // slot 1. Render_Frame copies the persistent view to its stack before drawing.
-inline constexpr uintptr_t kRenderVisorEffects = 0x252750;
+inline constexpr uintptr_t kRenderVisorEffects = 0x252790;
 
 // Applied-value interceptors for the world look. Hooking the setter beats poking
 // the global behind it: the value is rewritten as it is applied, so nothing has
 // to be saved or restored and it does not matter how often, or from where, the
 // game recomputes it.
-inline constexpr uintptr_t kGlSetClearColor = 0x22FD90;  // (float r, float g, float b)
-inline constexpr uintptr_t kGlSetFogColor   = 0x228F30;  // (float rgb[3])
-inline constexpr uintptr_t kGlSetFogEnable  = 0x228ED0;  // (int on)
+inline constexpr uintptr_t kGlSetClearColor = 0x22FDD0;  // (float r, float g, float b)
+inline constexpr uintptr_t kGlSetFogColor   = 0x228F70;  // (float rgb[3])
+inline constexpr uintptr_t kGlSetFogEnable  = 0x228F10;  // (int on)
 
 // The globals those are fed from in Render_Frame / Render_MainView. Recorded for
 // diagnostics; the modifier intercepts rather than writing these.
@@ -239,9 +239,9 @@ inline constexpr uintptr_t kEngineApi = 0x566C48;
 // else without needing to classify meshes:
 //   sub_14024E740      the general scene renderer (track, bikes, props)
 //   sub_140261220      called ONLY for a type-1 entity's +6392 object
-inline constexpr uintptr_t kMaterialSetup = 0x24B920;
-inline constexpr uintptr_t kRiderRenderBegin = 0x261460;
-inline constexpr uintptr_t kRiderRenderEnd   = 0x261B5C;  // 0x261220 + 0x6FC
+inline constexpr uintptr_t kMaterialSetup = 0x24B960;
+inline constexpr uintptr_t kRiderRenderBegin = 0x2614A0;
+inline constexpr uintptr_t kRiderRenderEnd   = 0x261B9C;  // 0x261260 + 0x6FC
 
 // The scene entity collection, same layout as every other engine collection
 // (see Process.h). Entities carry a type at +268: 1 is a vehicle, 0 is track
@@ -316,7 +316,7 @@ inline constexpr int       kControlThrottle    = 1;
 // Rider_Update(bike), the per-frame rider step. Hex-Rays cannot decompile it
 // (20,273 bytes, "local variable allocation has failed"), so anything needed
 // out of it has to come from the disassembly or from a runtime probe.
-inline constexpr uintptr_t kRiderUpdate = 0x1A8520;
+inline constexpr uintptr_t kRiderUpdate = 0x1A8560;
 
 // ---- Bike physics object -------------------------------------------------
 namespace bike {
